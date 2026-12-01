@@ -726,9 +726,12 @@ function resetEnemies(){
   }
   if(MAZES[CUR].bigs && saves.length >= 5){                // past the fourth save point half the plant ghosts are brutes; past the fifth the other half are stretchers
     const f4 = afterSave(4), f5 = afterSave(5);
-    enemies.filter(e => !e.fixed && e.kind === "plant" && e.rk > f4).sort((a, b) => (a.rk - b.rk) || ((a.grp ? 1 : 0) - (b.grp ? 1 : 0))).forEach((e, i) => {
-      if(i % 2 === 0){ e.kind = "big"; e.sp = BIG_SPEED; e.hp = BIG_HP; e.tier = 0; }
-      else if(e.rk > f5 && MAZES[CUR].snakes){ e.kind = "snake"; e.sp = SNAKE_SPEED; e.hp = SNAKE_HP; e.tier = 3; } });
+    const bossNest = new Set(enemies.filter(e => e.kind === "eye").map(e => e.hy * NC + e.hx)); let n = 0;
+    enemies.filter(e => !e.fixed && e.kind === "plant" && e.rk > f4).sort((a, b) => (a.rk - b.rk) || ((a.grp ? 1 : 0) - (b.grp ? 1 : 0))).forEach(e => {
+      const nest = e.hy * NC + e.hx; if(bossNest.has(nest)) return;                 // this nest already has its boss: the rest stay plant ghosts
+      const big = n % 2 === 0 || !(e.rk > f5 && MAZES[CUR].snakes); n++;
+      if(big){ e.kind = "big"; e.sp = BIG_SPEED; e.hp = BIG_HP; e.tier = 0; } else { e.kind = "snake"; e.sp = SNAKE_SPEED; e.hp = SNAKE_HP; e.tier = 3; }
+      bossNest.add(nest); });
   }
   enemies.forEach(e => { e.hp0 = e.hp; });
 }
@@ -798,7 +801,7 @@ function snakeStep(e, dt, ex, ey, dp){                   // shoot the head out a
 function bigStep(e, dt, ex, ey, dp){                     // a heavy leap of up to three cells, then stuck where it lands
   const j = e.jp || (e.jp = { ph: "walk", cd: 1.2, t: 0, pts: null, L: 0 });
   if(j.ph === "walk"){ j.cd -= dt; if(j.cd > 0 || e.state !== "chase" || dp < 1 || dp > 6) return false;
-    const pts = pathToward(e, ex, ey, 3); if(!pts) return false; j.pts = pts; j.L = pathLen(pts); j.t = 0; j.ph = "air"; sndZombie(Math.max(0.35, 1 - dp / 8)); return true; }
+    const pts = pathToward(e, ex, ey, 1); if(!pts) return false; j.pts = pts; j.L = pathLen(pts); j.t = 0; j.ph = "air"; sndZombie(Math.max(0.35, 1 - dp / 8)); return true; }
   if(j.ph === "air"){ j.t += dt; const f = Math.min(1, j.t / 0.55), p = alongPath(j.pts, j.L * f); e.x = p[0]; e.z = p[1]; e.jy = Math.sin(Math.PI * f) * 0.1;
     if(f >= 1){ j.ph = "land"; j.t = 0.25; e.jy = 0; const pd = Math.hypot(P.x - e.x, P.z - e.z), v = Math.max(0.15, 1 - pd / 8); thud(0, v, 58); thud(0.07, v * 0.8, 44);
       if(pd < 4.5 && mode === "play"){ quake = 1.4; toast("じしんだ！ うごけない！", 1400); } } }
