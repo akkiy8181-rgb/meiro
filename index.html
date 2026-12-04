@@ -97,6 +97,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sShop .card h1{font-size:20px !important} #sShop .card h1 small{display:inline;margin-right:8px;letter-spacing:.05em} #sShop .card p{margin:4px 0;font-size:13px}
 #sShop .pick{margin-top:6px;gap:6px} #sShop .pick button{flex:1 1 150px;padding:7px 9px} #sShop .pick button b{font-size:14px} #sShop .pick button span{font-size:11.5px}
 #sShop .row{margin-top:8px} #sShop .btn.primary{font-size:16px;padding:8px 26px}
+.diff{margin-top:12px;text-align:center}
+.diff .lv{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.diff .lv b{font-size:14px}
+.diff button{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;box-shadow:var(--shadow)}
+.diff button[aria-pressed="true"]{background:#ffe9a8;outline:3px solid var(--red);outline-offset:1px}
+.diff p{font-size:12.5px;color:var(--ink-soft);margin:6px 0 0}
 .pick button[aria-pressed="true"]{background:#ffe9a8;outline:3px solid var(--red);outline-offset:1px}
 body.horror{background:#07070a}
 .sheet{overflow-y:auto;align-items:flex-start;touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -179,16 +185,20 @@ body:not(.armed) #help .gunhelp{display:none}
     <div class="pick">
       <button data-m="0" aria-pressed="true"><b>① さいしょの迷路</b><span>右上から右下のゴールへ。上からも見られます</span></button>
       <button data-m="1" aria-pressed="false"><b>② おばけの迷路</b><span>くらくて こわい。おばけを じゅうで たおして すすもう。おくには 犬も…</span></button>
-      <button data-m="2" aria-pressed="false"><b>③A ゴールまで逃げ切れ</b><span>【にげるだけ】ひろい道を はしって カマのおばけから にげろ。まちがった道にも いるぞ。ぶきは なし。つかまったら 1かいで おわり</span></button>
-      <button data-m="3" aria-pressed="false"><b>③B ゴールまで逃げ切れ</b><span>【見ていると止まる】おばけは 見ているあいだ うごかない。せなかを むけると すごい はやさで くる。◀▶は よこに うごく（むきは 画面を なぞる。パソコンは マウスか Q・E）。1かいで おわり</span></button>
+      <button data-m="2" aria-pressed="false"><b>③A ゴールまで逃げ切れ</b><span>【にげるだけ】ひろい道を はしって カマのおばけから にげろ。まちがった道にも いるぞ。ぶきは なし</span></button>
+      <button data-m="3" aria-pressed="false"><b>③B ゴールまで逃げ切れ</b><span>【見ていると止まる】おばけは 見ているあいだ うごかない。せなかを むけると すごい はやさで くる。◀▶は よこに うごく（むきは 画面を なぞる。パソコンは マウスか Q・E）</span></button>
+    </div>
+    <div class="diff" id="diffBox" hidden>
+      <div class="lv"><b>むずかしさ</b><button data-d="0" aria-pressed="false">やさしい</button><button data-d="1" aria-pressed="true">ふつう</button><button data-d="2" aria-pressed="false">むずかしい</button></div>
+      <p id="diffInfo"></p>
     </div>
     <div class="keys">
       <b>パソコン</b>：やじるしキー（↑↓ですすむ、←→でむきをかえる）<br>
       <b>スマホ・タブレット</b>：左下のボタン。画面をなぞると見まわせます<br>
       <b>こまったら</b>：「ちず」で通った道、「ヒント」で少し先の道が見えます<br>
       <b>みどりの光</b>：セーブ地点。ふむと、つぎは そこから はじめられます<br>
-      <b>おばけの迷路</b>：スペースキーか「うつ」ボタンを おしているあいだ、マシンガンを うちつづける。れんしゃは ゲージが きれると 1ぱつずつに なる。おばけをたおすか あたらしい道をすすむと たまる。ハートは3つ。おばけに さわられると 1つへり、なくなると ゲームオーバー。赤い実で かいふく。おばけを たおすと コインが もらえて、行き止まりに いる ぶきやで つよい じゅうや 赤い実を かえる<br>
-      <b>ゴールまで逃げ切れ</b>：じゅうは ない。道が ひろいので、おばけの よこを すりぬけて にげよう。ハートは1つ。セーブ地点は ない
+      <b>おばけの迷路</b>：スペースキーか「うつ」ボタンを おしているあいだ、マシンガンを うちつづける。れんしゃは ゲージが きれると 1ぱつずつに なる。おばけをたおすか あたらしい道をすすむと たまる。ハートの数は むずかしさで かわる。おばけに さわられると 1つへり、なくなると ゲームオーバー。赤い実で かいふく。おばけを たおすと コインが もらえて、行き止まりに いる ぶきやで つよい じゅうや 赤い実を かえる<br>
+      <b>ゴールまで逃げ切れ</b>：じゅうは ない。道が ひろいので、おばけの よこを すりぬけて にげよう。ハートと おばけの数は むずかしさで かわる。セーブ地点は ない
     </div>
     <div class="row">
       <button class="btn primary" id="bCont" hidden>つづきから</button>
@@ -685,6 +695,16 @@ let route = [], saves = [], saveIdx = -1, shotCD = 0, tracer = null, kills = 0;
 let hp = 3, invuln = 0, fruits = [], fruitCells = [], quake = 0, ammo = 80, ammoLock = false;
 let bag = 0; const BAG_MAX = 3;                        // spare fruit carried, eaten by itself when you get hurt
 let money = 0, upg = { pow: 0, gauge: 0 }, shops = [], shopCells = [];
+let DIFF = 1; try{ const v = localStorage.getItem("tegaki-meiro3d.diff"); if(v === "0" || v === "1" || v === "2") DIFF = +v; }catch(e){}   // 0 easy, 1 normal, 2 hard
+const DIFF_NAME = ["やさしい", "ふつう", "むずかしい"], COIN_X = [2, 1.5, 1];
+const DIFF_INFO = { gun: ["ハート5つ。おばけは すくなくて おそい。コインは 2ばい もらえる", "ハート4つ。おばけは すこし すくなくて、すこし おそい。コインは 1.5ばい", "ハート3つ。おばけは たくさんいて はやい"],
+  run: ["ハート3つ。カマのおばけは 3びき", "ハート2つ。カマのおばけは 4ひき", "ハート1つ。カマのおばけは 5ひき。つかまったら 1かいで おわり"] };
+function hasDiff(){ return !!(MAZES[CUR].gun || MAZES[CUR].hunters); }
+function maxHp(){ const m = MAZES[CUR]; return m.hunters ? [3, 2, 1][DIFF] : m.gun ? [5, 4, 3][DIFF] : MAX_HP; }
+function drawDiff(){ const on = hasDiff(); $("diffBox").hidden = !on; if(!on) return;
+  for(const b of document.querySelectorAll("#diffBox button")) b.setAttribute("aria-pressed", String(+b.dataset.d === DIFF));
+  $("diffInfo").textContent = DIFF_INFO[MAZES[CUR].hunters ? "run" : "gun"][DIFF]; }
+function setDiff(d){ DIFF = d; try{ localStorage.setItem("tegaki-meiro3d.diff", String(d)); }catch(e){} drawDiff(); }
 const REWARD = { plant: 5, dog: 8, eye: 12, big: 25, snake: 20, eb: 50, mini: 2 };
 const AMMO_MAX = 80, AMMO_KILL = 25, AMMO_CELL = 2, AMMO_UNLOCK = 25, RESPAWN = 30;
 function addAmmo(n){ ammo = Math.min(AMMO_MAX, ammo + n); if(ammoLock && ammo >= AMMO_UNLOCK){ ammoLock = false; tone("sine", 520, 1040, 0.18, 0.2); toast("れんしゃが たまった！", 1500); } }
@@ -701,7 +721,7 @@ function readSave(){
   if(!d) d = memSave[CUR] || null;
   return d && typeof d.idx === "number" && d.idx >= 0 && d.idx < saves.length && typeof d.v === "string" ? d : null;
 }
-function writeSave(idx){ const d = { idx, v: Array.from(visited).join(""), t: playTime, h: hintsUsed, k: kills, m: money, u: [upg.pow, upg.gauge], b: bag }; memSave[CUR] = d; try{ localStorage.setItem(saveKey(), JSON.stringify(d)); }catch(e){} }
+function writeSave(idx){ const d = { idx, v: Array.from(visited).join(""), t: playTime, h: hintsUsed, k: kills, m: money, u: [upg.pow, upg.gauge], b: bag, d: DIFF }; memSave[CUR] = d; try{ localStorage.setItem(saveKey(), JSON.stringify(d)); }catch(e){} }
 function clearSave(){ delete memSave[CUR]; try{ localStorage.removeItem(saveKey()); }catch(e){} }
 function checkSave(){
   const [cx, cz] = cellOf();
@@ -748,7 +768,7 @@ function fire(){
   if(hit){
     hit.hp -= upg.pow ? 2 : 1; hit.flash = 0.18; if(hit.kind !== "big") hit.stun = 0.3; hit.state = "chase";
     const kx = hit.x + fx * 0.08, kz = hit.z + fz * 0.08; if(hit.kind !== "snake" && hit.kind !== "big" && !blocked(kx, kz, 0.15)){ hit.x = kx; hit.z = kz; }
-    if(hit.hp <= 0){ hit.dead = true; hit.die = 0; kills++; addAmmo(hit.kind === "mini" ? 5 : AMMO_KILL); sndDown(); const got = MAZES[CUR].shop ? (REWARD[hit.kind] || 5) : 0; money += got; toast(got ? `たおした！ コイン +${got}` : "たおした！", 1500); } else sndHit();
+    if(hit.hp <= 0){ hit.dead = true; hit.die = 0; kills++; addAmmo(hit.kind === "mini" ? 5 : AMMO_KILL); sndDown(); const got = MAZES[CUR].shop ? Math.round((REWARD[hit.kind] || 5) * COIN_X[DIFF]) : 0; money += got; toast(got ? `たおした！ コイン +${got}` : "たおした！", 1500); } else sndHit();
   }
 }
 const CATCH_R = 0.36, LANE = 0.19, SEE = 6, LOSE = 14;
@@ -764,7 +784,7 @@ function resetEnemies(){
     home: distField(c[0], c[1]), post: distField(post[0], post[1]), stepT: 0, hp: 4, stun: 0, flash: 0, dead: false, die: 0 }));
   shops = shopCells.map(c => ({ x: c[0] + 0.5, z: c[1] + 0.5, up: 0, away: true }));
   if(MAZES[CUR].knife) enemies.forEach((e, k) => { if(k % 2 === 1) e.skin = "knife"; });      // every other plant ghost is the knife creature: same strength, another face
-  fruits = fruitCells.map(c => ({ x: c[0] + 0.5, z: c[1] + 0.5, got: false })); hp = MAZES[CUR].hp || MAX_HP; invuln = 0; quake = 0; ammo = AMMO_MAX; ammoLock = false;
+  fruits = fruitCells.map(c => ({ x: c[0] + 0.5, z: c[1] + 0.5, got: false })); hp = maxHp(); invuln = 0; quake = 0; ammo = AMMO_MAX; ammoLock = false;
   if(MAZES[CUR].dogs && saves.length){                     // past the first save point, every third enemy is a dog: fast and tough
     const from = Math.round((route.length - 1) / (N_SAVE + 1)) + 8; let n = 0;
     for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || !(e.rk > from)) continue; if(n++ % 3 === 0){ e.kind = "dog"; e.sp = DOG_SPEED; e.hp = DOG_HP; e.tier = 3; } }
@@ -808,7 +828,7 @@ function resetEnemies(){
     for(let h = 0; h < q.length; h++){ const c = q[h], x = c % NC, y = (c / NC) | 0;
       for(const [dx, dy] of DIRS){ if(!canMove(x, y, dx, dy)) continue; const n = (y + dy) * NC + x + dx; if(d[n] < 0){ d[n] = d[c] + 1; q.push(n); } } }
     const picked = [], SP = [1.8, 2.1, 1.9, 2.2];
-    for(let n = 0; n < MAZES[CUR].offroute; n++){ let best = -1, bs = -1;
+    for(let n = 0; n < Math.max(1, MAZES[CUR].offroute - 2 + DIFF); n++){ let best = -1, bs = -1;
       for(let c = 0; c < NC * NR; c++){ if(d[c] < 4 || d[c] > 9) continue; const x = c % NC, y = (c / NC) | 0; let m = Math.hypot(x - START[0], y - START[1]);
         for(const p of picked) m = Math.min(m, Math.hypot(x - p % NC, y - ((p / NC) | 0)));
         if(m > bs){ bs = m; best = c; } }
@@ -817,6 +837,11 @@ function resetEnemies(){
       for(let m = 0; m < NC * NR; m++) if(d[m] >= 3 && hf[m] >= 8 && hf[m] <= 12){ pc = m; break; }      // it paces between two spots off the route
       enemies.push({ rk: 0, kind: "scythe", lane: k % 2 ? LANE : -LANE, vx: 0, vz: 0, barkT: 0, tier: 1, sp: SP[k % SP.length], hx: x, hy: y, x: x + 0.5, z: y + 0.5, state: "idle", leg: 0,
         home: hf, post: distField(pc % NC, (pc / NC) | 0), stepT: 0, hp: 999, stun: 0, flash: 0, dead: false, die: 0 }); });
+  }
+  if(MAZES[CUR].gun && DIFF < 2){                          // easier levels: fewer ghosts (spread evenly along the way) and slower ones; the boss, its ring and the fixed ones stay
+    const f = [0.5, 0.7][DIFF], sm = [0.75, 0.88][DIFF], drop = new Set(); let i = 0;
+    for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.kind === "eb" || e.kind === "mini") continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
+    enemies = enemies.filter(e => !drop.has(e)); enemies.forEach(e => { e.sp *= sm; });
   }
   enemies.forEach(e => { e.hp0 = e.hp; });
 }
@@ -969,14 +994,14 @@ function checkShop(dt){
 const SHOP = [{ id: "pow", name: "つよい じゅう", info: "いりょくが 2ばいに なる", price: 40 }, { id: "gauge", name: "ながもち れんしゃ", info: "れんしゃゲージが 2ばい もつ", price: 25 }, { id: "fruit", name: "赤い実", info: "ハートが 1つ もどる。まんたんの ときは もっておける（3こまで）", price: 10 }];
 function drawShop(){
   $("shopCoin").textContent = money; const box = $("shopItems"); box.innerHTML = "";
-  for(const it of SHOP){ const fr = it.id === "fruit", have = !fr && !!upg[it.id], full = fr && hp >= MAX_HP && bag >= BAG_MAX, poor = money < it.price, b = document.createElement("button");
+  for(const it of SHOP){ const fr = it.id === "fruit", have = !fr && !!upg[it.id], full = fr && hp >= maxHp() && bag >= BAG_MAX, poor = money < it.price, b = document.createElement("button");
     b.disabled = have || full || poor;
     b.innerHTML = `<b>${it.name}　${have ? "（もっている）" : it.price + "コイン"}</b><span>${full ? "もう もてない（3こ もっている）" : it.info}${fr && bag ? "　いま " + bag + "こ もっている" : ""}${!have && !full && poor ? "（コインが たりない）" : ""}</span>`;
-    b.onclick = () => { if(money < it.price) return; money -= it.price; if(!fr) upg[it.id] = 1; else if(hp < MAX_HP) hp++; else bag++; sndFruit(); drawShop(); };
+    b.onclick = () => { if(money < it.price) return; money -= it.price; if(!fr) upg[it.id] = 1; else if(hp < maxHp()) hp++; else bag++; sndFruit(); drawShop(); };
     box.appendChild(b); }
 }
 function checkFruit(){
-  for(const f of fruits){ if(f.got || hp >= MAX_HP || Math.hypot(P.x - f.x, P.z - f.z) > 0.42) continue; f.got = true; hp++; sndFruit(); toast(`赤い実で かいふく！ ${"♥".repeat(hp)}`, 2200); }
+  for(const f of fruits){ if(f.got || hp >= maxHp() || Math.hypot(P.x - f.x, P.z - f.z) > 0.42) continue; f.got = true; hp++; sndFruit(); toast(`赤い実で かいふく！ ${"♥".repeat(hp)}`, 2200); }
 }
 function caught(){
   hitFx();
@@ -1145,11 +1170,12 @@ function setMode(m){
 }
 function updateTitle(){
   const sv = readSave(); $("bCont").hidden = !sv;
-  if(sv) $("bCont").textContent = `つづきから（セーブ ${sv.idx + 1}／${saves.length}）`;
+  if(sv) $("bCont").textContent = `つづきから（セーブ ${sv.idx + 1}／${saves.length}${sv.d != null && hasDiff() ? "・" + DIFF_NAME[sv.d] : ""}）`;
   $("bStart").textContent = sv ? "さいしょから" : "スタート"; $("bStart").classList.toggle("primary", !sv);
 }
 function startGame(cont){
-  countHit("play" + (CUR + 1));
+  { const s0 = cont === true ? readSave() : null; if(s0 && s0.d != null && s0.d >= 0 && s0.d <= 2) setDiff(s0.d); }   // a saved game goes on at the level it was saved at
+  countHit("play" + (CUR + 1), hasDiff() ? "enh"[DIFF] : "");
   audioInit(); resetPlayer(); kills = 0; money = 0; bag = 0; upg = { pow: 0, gauge: 0 }; saveIdx = -1; shotCD = 0; tracer = null;
   const sv = cont === true ? readSave() : null;
   if(sv){
@@ -1164,17 +1190,18 @@ function startGame(cont){
   else if(sv) toast(`セーブ地点 ${sv.idx + 1} から つづき`, 3000);
   else toast(MAZES[CUR].freeze ? "カマのおばけは 見ているあいだ うごかない。せなかを むけると くるぞ！ 金色の光のゴールへ" : MAZES[CUR].hunters ? "カマのおばけが うろついている。よこを すりぬけて、金色の光のゴールへ にげろ！" : MAZES[CUR].horror ? "…なにか いる。スペースキーか「うつ」で じゅうをうてるよ" : "金色の光がゴールだよ", 3500);
 }
-function countHit(k){                                    // a bare tally at a free counter service; nothing about the player is sent
+function countHit(k, lv){                                    // a bare tally at a free counter service; nothing about the player is sent
   try{ if(!window.COUNT_NS || !/^https?:$/.test(location.protocol)) return;
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""), ks = [k, k + "-" + day];
     if(/^(play|goal)\d/.test(k)) ks.push(k.slice(0, 4) + "-" + day);                 // all mazes together, per day
+    if(lv) ks.push(k + lv);                                   // per level: play2e / play2n / play2h
     for(const q of ks) fetch("https://abacus.jasoncameron.dev/hit/" + window.COUNT_NS + "/" + q, { keepalive: true }).catch(() => {});
   }catch(e){}
 }
 function win(){
-  countHit("goal" + (CUR + 1));
+  countHit("goal" + (CUR + 1), hasDiff() ? "enh"[DIFF] : "");
   $("winTime").textContent = fmt(playTime);
-  $("winInfo").textContent = `通ったマス：${visitedCount}　ヒント：${hintsUsed}回` + (MAZES[CUR].gun ? `　たおした：${kills}体` : "");
+  $("winInfo").textContent = `通ったマス：${visitedCount}　ヒント：${hintsUsed}回` + (MAZES[CUR].gun ? `　たおした：${kills}体` : "") + (hasDiff() ? `　むずかしさ：${DIFF_NAME[DIFF]}` : "");
   clearSave(); setMode("win"); sndWin();
 }
 function hint(){
@@ -1190,8 +1217,9 @@ function selectMaze(k){
   document.body.classList.toggle("horror", !!m.horror); $("vig").style.opacity = m.horror ? 1 : 0; $("bView").hidden = !m.overhead; $("bBgm").hidden = !m.bgm; if(m.bgm) bgmLoad();
   for(const b of document.querySelectorAll(".pick button")) b.setAttribute("aria-pressed", String(+b.dataset.m === k));
   try{ history.replaceState(null, "", "#meiro" + (k + 1)); }catch(e){}
-  updateTitle();
+  drawDiff(); updateTitle();
 }
+for(const b of document.querySelectorAll("#diffBox button")) b.onclick = () => setDiff(+b.dataset.d);
 for(const b of document.querySelectorAll(".pick button")) b.onclick = () => selectMaze(+b.dataset.m);
 $("bShopClose").onclick = () => setMode("play"); $("bRetry").onclick = retry; $("bCont").onclick = () => startGame(true);
 { const b = $("bFire"); b.addEventListener("pointerdown", e => { e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} keys.fire = true; }); for(const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => { keys.fire = false; }); b.addEventListener("contextmenu", e => e.preventDefault()); }
@@ -1345,7 +1373,7 @@ function frame(now){
   { const ne = (mode === "play" || mode === "lose") ? nearestEnemy() : null; $("danger").style.opacity = ne && ne.e.state === "chase" ? Math.max(0, Math.min(0.85, 1 - ne.d / 7)) : 0; }
   { const am = $("ammo"), gunOn = !!MAZES[CUR].gun; am.hidden = !gunOn; if(gunOn){ am.querySelector("i").style.width = (100 * ammo / AMMO_MAX) + "%"; am.classList.toggle("lock", ammoLock); }
     const q = quake > 0 && mode === "play" ? Math.min(1, quake / 0.5) : 0; canvas.style.transform = q ? `translate(${((Math.random() * 2 - 1) * 16 * q).toFixed(1)}px, ${((Math.random() * 2 - 1) * 13 * q).toFixed(1)}px) rotate(${((Math.random() * 2 - 1) * 1.2 * q).toFixed(2)}deg)` : ""; }
-  { const hpEl = $("hp"), on = !!MAZES[CUR].gun || !!MAZES[CUR].hp, top = MAZES[CUR].hp || MAX_HP; hpEl.hidden = !on; if(on){ const left = Math.min(top, Math.max(0, hp)), t = "♥".repeat(left) + "♡".repeat(top - left) + (bag ? " 実" + bag : ""); if(hpEl.textContent !== t) hpEl.textContent = t; } }
+  { const hpEl = $("hp"), on = !!MAZES[CUR].gun || !!MAZES[CUR].hp, top = maxHp(); hpEl.hidden = !on; if(on){ const left = Math.min(top, Math.max(0, hp)), t = "♥".repeat(left) + "♡".repeat(top - left) + (bag ? " 実" + bag : ""); if(hpEl.textContent !== t) hpEl.textContent = t; } }
   { const c = $("coin"), on = !!MAZES[CUR].shop; c.hidden = !on; if(on){ const t = "コイン " + money; if(c.textContent !== t) c.textContent = t; } }
   if(mode === "play" || mode === "menu" || mode === "win" || mode === "lose" || mode === "shop"){ $("time").textContent = fmt(playTime); drawMap(mini, false); if(bigOpen) drawMap(big, true); }
   requestAnimationFrame(frame);
