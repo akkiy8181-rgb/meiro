@@ -102,6 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .diff .lv b{font-size:14px}
 .diff button{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;box-shadow:var(--shadow)}
 .diff button[aria-pressed="true"]{background:#ffe9a8;outline:3px solid var(--red);outline-offset:1px}
+.diff button small{display:block;font-size:10.5px;font-weight:700;color:var(--red);line-height:1.2}
 .diff p{font-size:12.5px;color:var(--ink-soft);margin:6px 0 0}
 .pick button[aria-pressed="true"]{background:#ffe9a8;outline:3px solid var(--red);outline-offset:1px}
 body.horror{background:#07070a}
@@ -112,12 +113,30 @@ body.horror{background:#07070a}
 body.armed #gun{display:block}
 #gun.kick{animation:kick .18s ease-out}
 @keyframes kick{0%{transform:none}35%{transform:translateY(16px) rotate(-6deg)}100%{transform:none}}
+#gun{--ga:#26282e;--gb:#3d4049;--gc:#5a5e6b;--gd:#d9482b;--ge:#6d7180;--gm:#ffd34d}
+#gun .p2,#gun .p3,#gun .p4,#gun .p5{display:none}
+#gun .mz{transform-origin:100px 46px}
+#gun.lv2{--gb:#2b5a9a;--gc:#4f8fd6;--ge:#a9d0f5} #gun.lv2 .p2{display:inline}
+#gun.lv3{--gb:#9a2f25;--gc:#de6040;--ge:#ffb9a3;--gd:#ffd34d;--gm:#ff9a3d} #gun.lv3 .p3{display:inline} #gun.lv3 .mz{transform:scale(1.25)}
+#gun.lv4{--gb:#4f2f9c;--gc:#8d68e6;--ge:#d9c8ff;--gd:#7ff3ff;--gm:#8fe9ff} #gun.lv4 .p4{display:inline;animation:gpulse .8s ease-in-out infinite alternate} #gun.lv4 .mz{transform:scale(1.4)}
+#gun.lv5{--ga:#5a3d0a;--gb:#c38f12;--gc:#f4c531;--ge:#fff3b0;--gd:#ff5a3c;--gm:#fff0a0;filter:drop-shadow(0 0 10px rgba(255,214,90,.8))} #gun.lv5 .p5{display:inline} #gun.lv5 .mz{transform:scale(1.6)}
+@keyframes gpulse{from{opacity:.4}to{opacity:1}}
+#shopTip{position:fixed;transform:translate(-50%,-100%);pointer-events:none;background:#ffe9a8;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;box-shadow:var(--shadow);white-space:nowrap;animation:tipbob .7s ease-in-out infinite alternate;z-index:5}
+@keyframes tipbob{from{margin-top:0}to{margin-top:-7px}}
 #gun .mz{opacity:0}
 #gun.kick .mz{animation:mz .13s linear}
 @keyframes mz{0%{opacity:1}100%{opacity:0}}
 #bFire{position:absolute;right:16px;bottom:74px;width:88px;height:88px;border-radius:50%;background:var(--red);color:#fff;
   border:3px solid var(--red-dark);font-weight:800;font-size:19px;box-shadow:var(--shadow);display:none;touch-action:none}
 body.armed #bFire{display:block}
+#bScope{position:absolute;right:28px;bottom:172px;width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-weight:800;font-size:12px;box-shadow:var(--shadow);display:none;touch-action:none;padding:0}
+body.armed.hasScope #bScope{display:block} #bScope.on{background:#ffe9a8;outline:3px solid var(--red)}
+#scope{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(min(38vw,38vh) - 4px),#101114 calc(min(38vw,38vh) - 3px),#101114 min(38vw,38vh),rgba(0,0,0,.93) calc(min(38vw,38vh) + 1px))}
+#scope::before,#scope::after,#scope i{content:"";position:absolute;left:50%;top:50%;background:#e33}
+#scope::before{width:min(76vw,76vh);height:2px;transform:translate(-50%,-50%);opacity:.75}
+#scope::after{width:2px;height:min(76vw,76vh);transform:translate(-50%,-50%);opacity:.75}
+#scope i{width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%)}
+body.scoped #scope{display:block} body.scoped #gun{display:none}
 #bFire:active{transform:translateY(2px)}
 #ammo{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;font-size:13px}
 #ammo span{display:block;width:92px;height:13px;border:2px solid var(--ink);border-radius:7px;overflow:hidden;background:#fff}
@@ -139,7 +158,7 @@ body:not(.armed) #help .gunhelp{display:none}
   .card{padding:14px 18px} .card h1{font-size:24px} .card p{margin:6px 0;font-size:13px} .card .keys{font-size:12px;line-height:1.6;padding:6px 10px} .card .row{margin-top:8px}
   .sheet{align-items:flex-start;overflow:auto}
 }
-@media (hover:none){#bFire{bottom:16px}}
+@media (hover:none){#bFire{bottom:16px} #bScope{bottom:114px;right:24px}}
 </style>
 </head>
 <body>
@@ -160,14 +179,22 @@ body:not(.armed) #help .gunhelp{display:none}
   </div>
   <canvas id="mini" width="340" height="340"></canvas>
   <div id="toast"></div>
+  <div id="shopTip" hidden>タップで お店</div>
   <svg id="gun" viewBox="0 0 200 230" aria-hidden="true">
-    <circle class="mz" cx="100" cy="46" r="34" fill="#ffd34d"/><circle class="mz" cx="100" cy="46" r="17" fill="#fff6c9"/>
-    <path d="M52 230 Q66 176 84 164 L116 164 Q136 176 150 230Z" fill="#26282e" stroke="#101114" stroke-width="5"/>
-    <path d="M80 230 L90 92 Q100 80 110 92 L122 230Z" fill="#3d4049" stroke="#101114" stroke-width="5"/>
-    <rect x="87" y="62" width="26" height="46" rx="7" fill="#5a5e6b" stroke="#101114" stroke-width="5"/>
-    <rect x="95" y="52" width="10" height="16" fill="#d9482b" stroke="#101114" stroke-width="3"/>
-    <path d="M94 120 L92 200 M106 120 L108 200" stroke="#6d7180" stroke-width="3" fill="none"/>
+    <circle class="mz" cx="100" cy="46" r="34" fill="var(--gm)"/><circle class="mz" cx="100" cy="46" r="17" fill="#fff6c9"/>
+    <path d="M52 230 Q66 176 84 164 L116 164 Q136 176 150 230Z" fill="var(--ga)" stroke="#101114" stroke-width="5"/>
+    <g class="p5"><path d="M82 118 L46 96 L60 130 L38 136 L78 156Z" fill="#ffe27a" stroke="#101114" stroke-width="4"/><path d="M118 118 L154 96 L140 130 L162 136 L122 156Z" fill="#ffe27a" stroke="#101114" stroke-width="4"/></g>
+    <g class="p3"><rect x="64" y="100" width="17" height="124" rx="6" fill="var(--gc)" stroke="#101114" stroke-width="4"/><rect x="119" y="100" width="17" height="124" rx="6" fill="var(--gc)" stroke="#101114" stroke-width="4"/><rect x="68" y="92" width="9" height="12" fill="#101114"/><rect x="123" y="92" width="9" height="12" fill="#101114"/></g>
+    <path d="M80 230 L90 92 Q100 80 110 92 L122 230Z" fill="var(--gb)" stroke="#101114" stroke-width="5"/>
+    <rect x="87" y="62" width="26" height="46" rx="7" fill="var(--gc)" stroke="#101114" stroke-width="5"/>
+    <rect x="95" y="52" width="10" height="16" fill="var(--gd)" stroke="#101114" stroke-width="3"/>
+    <path d="M94 120 L92 200 M106 120 L108 200" stroke="var(--ge)" stroke-width="3" fill="none"/>
+    <g class="p2"><rect x="91" y="128" width="18" height="56" rx="9" fill="#1b1d22" stroke="#101114" stroke-width="3"/><circle cx="100" cy="176" r="8" fill="#7fd6ff" stroke="#101114" stroke-width="3"/></g>
+    <g class="p4"><circle cx="100" cy="84" r="9" fill="#b9f6ff"/><path d="M86 114 L83 222 M114 114 L117 222" stroke="#b9f6ff" stroke-width="4" fill="none"/></g>
+    <g class="p5"><path d="M100 26 L105 40 L120 40 L108 49 L112 63 L100 54 L88 63 L92 49 L80 40 L95 40Z" fill="#fff6c9" stroke="#101114" stroke-width="2.5"/></g>
   </svg>
+  <div id="scope"><i></i></div>
+  <button id="bScope" aria-label="スコープで とおくを見る（Xキー）">スコープ</button>
   <button id="bFire" aria-label="じゅうをうつ（スペースキー）">うつ<small>スペース</small></button>
   <div id="pad">
     <button class="up" data-k="up" aria-label="前へ">▲</button>
@@ -191,6 +218,7 @@ body:not(.armed) #help .gunhelp{display:none}
     <div class="diff" id="diffBox" hidden>
       <div class="lv"><b>むずかしさ</b><button data-d="0" aria-pressed="false">やさしい</button><button data-d="1" aria-pressed="true">ふつう</button><button data-d="2" aria-pressed="false">むずかしい</button></div>
       <p id="diffInfo"></p>
+      <p id="diffSave" hidden>セーブは むずかしさごとに 1つずつ のこります</p>
     </div>
     <div class="keys">
       <b>パソコン</b>：やじるしキー（↑↓ですすむ、←→でむきをかえる）<br>
@@ -697,14 +725,17 @@ let bag = 0; const BAG_MAX = 3;                        // spare fruit carried, e
 let money = 0, upg = { pow: 0, gauge: 0 }, shops = [], shopCells = [];
 let DIFF = 1; try{ const v = localStorage.getItem("tegaki-meiro3d.diff"); if(v === "0" || v === "1" || v === "2") DIFF = +v; }catch(e){}   // 0 easy, 1 normal, 2 hard
 const DIFF_NAME = ["やさしい", "ふつう", "むずかしい"], COIN_X = [1, 1.5, 2];
-const DIFF_INFO = { gun: ["ハート5つ。おばけは すくなくて、おそくて、よわい。コインは ふつうの りょう", "ハート4つ。おばけは すこし すくなくて、すこし おそくて、すこし よわい。コインは 1.5ばい", "ハート3つ。おばけは たくさんいて はやい。そのかわり コインは 2ばい もらえる"],
+const DIFF_INFO = { gun: ["ハート5つ。おばけは すこし すくなくて、とても おそくて、よわい。コインは ふつうの りょう", "ハート4つ。おばけは すこし すくなくて、すこし おそくて、すこし よわい。コインは 1.5ばい", "ハート3つ。おばけは たくさんいて はやい。そのかわり コインは 2ばい もらえる"],
   run: ["ハート3つ。カマのおばけは 3びき", "ハート2つ。カマのおばけは 4ひき", "ハート1つ。カマのおばけは 5ひき。つかまったら 1かいで おわり"] };
 function hasDiff(){ return !!(MAZES[CUR].gun || MAZES[CUR].hunters); }
 function maxHp(){ const m = MAZES[CUR]; return m.hunters ? [3, 2, 1][DIFF] : m.gun ? [5, 4, 3][DIFF] : MAX_HP; }
 function drawDiff(){ const on = hasDiff(); $("diffBox").hidden = !on; if(!on) return;
   for(const b of document.querySelectorAll("#diffBox button")) b.setAttribute("aria-pressed", String(+b.dataset.d === DIFF));
   $("diffInfo").textContent = DIFF_INFO[MAZES[CUR].hunters ? "run" : "gun"][DIFF]; }
-function setDiff(d){ DIFF = d; try{ localStorage.setItem("tegaki-meiro3d.diff", String(d)); }catch(e){} drawDiff(); }
+function setDiff(d){ DIFF = d; try{ localStorage.setItem("tegaki-meiro3d.diff", String(d)); }catch(e){} drawDiff(); if(typeof mode !== "undefined" && mode === "title") updateTitle(); }
+const GUN_MAX = 5, GUN_PRICE = [20, 30, 45, 60], GUN_NAME = ["ふつうの じゅう", "あおい じゅう", "ツイン じゅう", "ビーム じゅう", "おうごんの じゅう"];
+function gunLv(){ return Math.min(GUN_MAX, (upg.pow || 0) + 1); }
+function applyGun(){ document.body.classList.toggle("hasScope", !!upg.scope); if(!upg.scope && typeof setScope === "function") setScope(false); const g = $("gun"), lv = gunLv(); for(let n = 2; n <= GUN_MAX; n++) g.classList.toggle("lv" + n, lv >= n); }
 const REWARD = { plant: 5, dog: 8, eye: 12, big: 25, snake: 20, eb: 50, mini: 2 };
 const AMMO_MAX = 80, AMMO_KILL = 25, AMMO_CELL = 2, AMMO_UNLOCK = 25, RESPAWN = 30;
 function addAmmo(n){ ammo = Math.min(AMMO_MAX, ammo + n); if(ammoLock && ammo >= AMMO_UNLOCK){ ammoLock = false; tone("sine", 520, 1040, 0.18, 0.2); toast("れんしゃが たまった！", 1500); } }
@@ -715,14 +746,21 @@ function planMaze(){                                     // the route decides wh
   route = solve(START) || [];
   saves = route.length > 200 && !MAZES[CUR].nosave ? Array.from({ length: N_SAVE }, (_, k) => route[Math.round((k + 1) * (route.length - 1) / (N_SAVE + 1))]) : [];
 }
-function saveKey(){ return STORE_KEY + ".save"; }
-function readSave(){
-  let d = null; try{ d = JSON.parse(localStorage.getItem(saveKey())); }catch(e){}
-  if(!d) d = memSave[CUR] || null;
+function saveKey(lv){ return STORE_KEY + ".save" + (hasDiff() ? "." + (lv == null ? DIFF : lv) : ""); }
+function memKey(lv){ return CUR + ":" + (hasDiff() ? (lv == null ? DIFF : lv) : ""); }
+function moveOldSave(){                                  // the single save from before the levels had their own slots goes to the level it was made at
+  if(!hasDiff()) return;
+  try{ const k = STORE_KEY + ".save", raw = localStorage.getItem(k); if(!raw) return; const d = JSON.parse(raw), lv = d && (d.d === 0 || d.d === 2) ? d.d : 1;
+    if(d && !localStorage.getItem(saveKey(lv))) localStorage.setItem(saveKey(lv), raw); localStorage.removeItem(k); }catch(e){}
+}
+function readSave(lv){
+  moveOldSave();
+  let d = null; try{ d = JSON.parse(localStorage.getItem(saveKey(lv))); }catch(e){}
+  if(!d) d = memSave[memKey(lv)] || null;
   return d && typeof d.idx === "number" && d.idx >= 0 && d.idx < saves.length && typeof d.v === "string" ? d : null;
 }
-function writeSave(idx){ const d = { idx, v: Array.from(visited).join(""), t: playTime, h: hintsUsed, k: kills, m: money, u: [upg.pow, upg.gauge], b: bag, d: DIFF }; memSave[CUR] = d; try{ localStorage.setItem(saveKey(), JSON.stringify(d)); }catch(e){} }
-function clearSave(){ delete memSave[CUR]; try{ localStorage.removeItem(saveKey()); }catch(e){} }
+function writeSave(idx){ const d = { idx, v: Array.from(visited).join(""), t: playTime, h: hintsUsed, k: kills, m: money, u: [upg.pow, upg.gauge, upg.scope || 0], b: bag, d: DIFF }; memSave[memKey()] = d; try{ localStorage.setItem(saveKey(), JSON.stringify(d)); }catch(e){} }
+function clearSave(all){ for(const lv of (all && hasDiff() ? [0, 1, 2] : [null])){ delete memSave[memKey(lv)]; try{ localStorage.removeItem(saveKey(lv)); }catch(e){} } }
 function checkSave(){
   const [cx, cz] = cellOf();
   for(let k = saveIdx + 1; k < saves.length; k++) if(saves[k][0] === cx && saves[k][1] === cz){ saveIdx = k; writeSave(k); sndSave(); toast(`セーブした！（${k + 1}／${saves.length}）`, 2600); }
@@ -744,13 +782,16 @@ function enemyHomes(){                                   // the red mark, plus d
   cand.sort((a, b) => (b.dead - a.dead) || (a.k - b.k));        // dead ends first, then side corridors
   const out = fixed.map(([x, y]) => ({ c: [x, y], fixed: true, k: near[y * NC + x], post: route[Math.max(0, near[y * NC + x])] })), used = fixed.map(([x, y]) => near[y * NC + x]);
   for(const a of cand){ if(out.length >= MAX_ENEMY) break; if(used.every(u => Math.abs(u - a.k) >= ENEMY_GAP)){ used.push(a.k); out.push({ c: [a.c % NC, (a.c / NC) | 0], k: a.k, post: route[a.k] }); } }
+  const seg = (route.length - 1) / (N_SAVE + 1);
   const taken = new Set(out.map(o => o.c[1] * NC + o.c[0])), fu = [];      // healing fruit in the nooks the enemies left free
-  for(const a of cand.slice().sort((p, q) => (q.dead - p.dead) || (p.k - q.k))){ if(fruitCells.length >= N_FRUIT) break; if(taken.has(a.c)) continue;
+  for(const a of cand.slice().sort((p, q) => (q.dead - p.dead) || (p.k - q.k))){ if(fruitCells.length >= N_FRUIT) break; if(taken.has(a.c) || (saves.length && a.k < seg)) continue;
     if(fu.every(u => Math.abs(u - a.k) >= (a.k > route.length / 2 ? 30 : FRUIT_GAP))){ fu.push(a.k); fruitCells.push([a.c % NC, (a.c / NC) | 0]); } }
+  if(saves.length) for(let j = 1; j <= N_SAVE; j++){ const r = route[Math.round((j + 0.5) * seg)]; if(r) fruitCells.push([r[0], r[1]]); }   // on the right way itself, halfway between two save points
   if(MAZES[CUR].shop){                                    // gun merchants wait in dead ends that are still free, well apart along the route
     const fset = new Set(fruitCells.map(c => c[1] * NC + c[0])), su = [];
-    for(const a of cand.slice().sort((p, q) => p.k - q.k)){ if(shopCells.length >= 6) break; if(!a.dead || taken.has(a.c) || fset.has(a.c) || a.k < Math.round(3 * (route.length - 1) / (N_SAVE + 1))) continue;
-      if(su.every(u => Math.abs(u - a.k) >= 110)){ su.push(a.k); shopCells.push([a.c % NC, (a.c / NC) | 0]); } }
+    for(const a of cand.slice().sort((p, q) => p.k - q.k)){ if(shopCells.length >= 8) break; if(!a.dead || taken.has(a.c) || fset.has(a.c) || a.k < seg) continue;
+      if(su.every(u => Math.abs(u - a.k) >= 90)){ su.push(a.k); shopCells.push([a.c % NC, (a.c / NC) | 0]); } }
+    for(let j = 1; j <= N_SAVE; j += 2){ const k = Math.round((j + 0.25) * seg), r = route[k]; if(r){ su.push(k); shopCells.push([r[0], r[1]]); } }   // and some on the ordinary way
   }
   return out;
 }
@@ -760,13 +801,13 @@ function fire(){
   if(!slow && (ammo -= upg.gauge ? 0.5 : 1) <= 0){ ammo = 0; ammoLock = true; tone("square", 170, 110, 0.1, 0.2); toast("れんしゃ ぎれ！ 1ぱつずつは うてる。おばけをたおすか、あたらしい道をすすむと たまる", 3600); }
   shotCD = slow ? 0.6 : 0.11; if(slow || !bufGun) sndShot();
   const gun = $("gun"); gun.classList.remove("kick"); void gun.getBoundingClientRect(); gun.classList.add("kick");
-  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); let reach = 9, hit = null;
-  for(let t = 0.05; t < 9; t += 0.05) if(blocked(P.x + fx * t, P.z + fz * t, 0.03)){ reach = t; break; }
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); const far = scopeOn ? 16 : 9; let reach = far, hit = null;
+  for(let t = 0.05; t < far; t += 0.05) if(blocked(P.x + fx * t, P.z + fz * t, 0.03)){ reach = t; break; }
   for(const e of enemies){ if(e.dead || (e.kind === "eye" && eyeAlpha(e) < 0.3)) continue; const wide = e.kind === "big" ? 0.4 : e.kind === "mini" ? (e.solo ? 0.26 : 0.17) : 0.3;
     for(const p of parts(e)){ const dx = p[0] - P.x, dz = p[1] - P.z, t = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if(t > 0 && t < reach && lat < wide){ reach = t; hit = e; } } }
   tracer = { x: P.x + fx * reach, z: P.z + fz * reach, t: 0.14 };
   if(hit){
-    hit.hp -= upg.pow ? 2 : 1; hit.flash = 0.18; if(hit.kind !== "big") hit.stun = 0.3; hit.state = "chase";
+    hit.hp -= gunLv(); hit.flash = 0.18; if(hit.kind !== "big") hit.stun = 0.3; hit.state = "chase";
     const kx = hit.x + fx * 0.08, kz = hit.z + fz * 0.08; if(hit.kind !== "snake" && hit.kind !== "big" && !blocked(kx, kz, 0.15)){ hit.x = kx; hit.z = kz; }
     if(hit.hp <= 0){ hit.dead = true; hit.die = 0; kills++; addAmmo(hit.kind === "mini" ? 5 : AMMO_KILL); sndDown(); const got = MAZES[CUR].shop ? Math.round((REWARD[hit.kind] || 5) * COIN_X[DIFF]) : 0; money += got; toast(got ? `たおした！ コイン +${got}` : "たおした！", 1500); } else sndHit();
   }
@@ -854,7 +895,7 @@ function resetEnemies(){
       if(e.rk <= f1 ? a++ % 3 !== 2 : b++ % 3 === 0) Object.assign(e, { kind: "mini", solo: true, boss: null, hp: 2, sp: 1.0, tier: 0, sz: 0.36, y: 0.46, ang: e.rk, rad: 0.3, spin: 0 }); }
   }
   if(MAZES[CUR].gun && DIFF < 2){                          // easier levels: fewer ghosts (spread evenly along the way) and slower ones; the boss, its ring and the fixed ones stay
-    const f = [0.5, 0.7][DIFF], sm = [0.75, 0.88][DIFF], drop = new Set(); let i = 0;
+    const f = [0.62, 0.7][DIFF], sm = [0.62, 0.88][DIFF], drop = new Set(); let i = 0;
     for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.pack || e.kind === "eb" || (e.kind === "mini" && !e.solo)) continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
     const ring = [6, 8][DIFF], hm = [0.6, 0.8][DIFF]; let r = 0;                 // the boss keeps a smaller ring, and everything takes fewer hits
     enemies = enemies.filter(e => !drop.has(e) && !(e.kind === "mini" && !e.solo && r++ >= ring)); enemies.forEach(e => { e.sp *= sm; e.hp = Math.max(1, Math.round(e.hp * hm)); });
@@ -1002,18 +1043,39 @@ function hurt(e){                                       // touched: lose a heart
 function sndFruit(){ tone("sine", 780, 1180, 0.14, 0.22); tone("sine", 1180, 1560, 0.2, 0.2, 0.12); }
 function checkShop(dt){
   for(const sh of shops){ const d = Math.hypot(P.x - sh.x, P.z - sh.z);
-    if(d < 2.6 && sh.up === 0) tone("sine", 300, 720, 0.2, 0.2);
-    if(d < 2.6 || sh.up > 0) sh.up = Math.min(1, sh.up + dt / 1.3);          // out once, out for good
-    if(d > 1.6) sh.away = true;
-    if(d < 1.0 && sh.up >= 1 && sh.away){ sh.away = false; P.yaw = Math.atan2(sh.x - P.x, sh.z - P.z); P.pitch = 0; setMode("shop"); drawShop(); return; } }
+    if(d > 3.2){ sh.away = true; sh.pop = false; sh.want = false; sh.up = 0; continue; }       // back under the earth once you have left
+    if(sh.pop && sh.up < 1){ sh.up = Math.min(1, sh.up + dt / 1.3); if(sh.up >= 1 && sh.want){ sh.want = false; openShop(sh); return; } }
+    if(sh.away && nearShop() === sh){ sh.away = false; toast("土の ふくらみを タップすると 商人が 出てくるよ（パソコンは クリックか Enterキー）", 4200); } }
 }
-const SHOP = [{ id: "pow", name: "つよい じゅう", info: "いりょくが 2ばいに なる", price: 40 }, { id: "gauge", name: "ながもち れんしゃ", info: "れんしゃゲージが 2ばい もつ", price: 25 }, { id: "fruit", name: "赤い実", info: "ハートが 1つ もどる。まんたんの ときは もっておける（3こまで）", price: 10 }];
+function tapShop(sh){ if(sh.up >= 1){ openShop(sh); return; } if(!sh.pop){ sh.pop = true; sh.want = true; tone("sine", 300, 720, 0.2, 0.2); } }
+let lastPV = null, scopeOn = false, zoomT = 0;
+function setScope(on){ scopeOn = !!on && !!upg.scope && mode === "play"; document.body.classList.toggle("scoped", scopeOn); $("bScope").classList.toggle("on", scopeOn); }
+function nearShop(){                                     // a merchant who is out of his hole, close by and in plain sight
+  for(const sh of shops){ const dx = sh.x - P.x, dz = sh.z - P.z, d = Math.hypot(dx, dz); if(d > 2.3) continue;
+    let ok = true; for(let t = 0.1; t < d - 0.35; t += 0.1) if(blocked(P.x + dx / d * t, P.z + dz / d * t, 0.03)){ ok = false; break; }
+    if(ok) return sh; }
+  return null;
+}
+function shopBox(sh){                                    // where the merchant's picture is on the screen
+  const m = lastPV; if(!m) return null;
+  const pr = y => { const w = m[3] * sh.x + m[7] * y + m[11] * sh.z + m[15]; return w > 0.05 ? [(m[0] * sh.x + m[4] * y + m[8] * sh.z + m[12]) / w, (m[1] * sh.x + m[5] * y + m[9] * sh.z + m[13]) / w] : null; };
+  const a = pr(0), b = pr(0.62); if(!a || !b) return null;
+  const r = canvas.getBoundingClientRect(), x = r.left + (a[0] * 0.5 + 0.5) * r.width, y0 = r.top + (0.5 - b[1] * 0.5) * r.height, y1 = r.top + (0.5 - a[1] * 0.5) * r.height;
+  return { x, top: Math.min(y0, y1), h: Math.abs(y1 - y0) };
+}
+function openShop(sh){ P.yaw = Math.atan2(sh.x - P.x, sh.z - P.z); P.pitch = 0; for(const k in keys) keys[k] = false; setMode("shop"); drawShop(); }
 function drawShop(){
   $("shopCoin").textContent = money; const box = $("shopItems"); box.innerHTML = "";
-  for(const it of SHOP){ const fr = it.id === "fruit", have = !fr && !!upg[it.id], full = fr && hp >= maxHp() && bag >= BAG_MAX, poor = money < it.price, b = document.createElement("button");
-    b.disabled = have || full || poor;
-    b.innerHTML = `<b>${it.name}　${have ? "（もっている）" : it.price + "コイン"}</b><span>${full ? "もう もてない（3こ もっている）" : it.info}${fr && bag ? "　いま " + bag + "こ もっている" : ""}${!have && !full && poor ? "（コインが たりない）" : ""}</span>`;
-    b.onclick = () => { if(money < it.price) return; money -= it.price; if(!fr) upg[it.id] = 1; else if(hp < maxHp()) hp++; else bag++; sndFruit(); drawShop(); };
+  const lv = gunLv(), top = lv >= GUN_MAX;
+  const items = [
+    { name: top ? `じゅう Lv${lv}（さいこう）` : `じゅうを つよくする　${GUN_PRICE[lv - 1]}コイン`, info: top ? `${GUN_NAME[lv - 1]}。もう これより つよく ならない` : `Lv${lv} → Lv${lv + 1}「${GUN_NAME[lv]}」。いりょくが ${lv + 1}ばい。見た目も かわる`, price: top ? 0 : GUN_PRICE[lv - 1], off: top, buy(){ upg.pow = lv; applyGun(); toast(`じゅうが レベル${lv + 1}に なった！「${GUN_NAME[lv]}」`, 3000); } },
+    { name: upg.gauge ? "ながもち れんしゃ（もっている）" : "ながもち れんしゃ　25コイン", info: "れんしゃゲージが 2ばい もつ", price: 25, off: !!upg.gauge, buy(){ upg.gauge = 1; } },
+    { name: upg.scope ? "スコープ（もっている）" : "スコープ　20コイン", info: "とおくが 大きく 見える。たまも とおくまで とどく（「スコープ」ボタンか Xキー）", price: 20, off: !!upg.scope, buy(){ upg.scope = 1; applyGun(); } },
+    { name: "赤い実　10コイン", info: (hp >= maxHp() && bag >= BAG_MAX ? "もう もてない（3こ もっている）" : "ハートが 1つ もどる。まんたんの ときは もっておける（3こまで）") + (bag ? "　いま " + bag + "こ もっている" : ""), price: 10, off: hp >= maxHp() && bag >= BAG_MAX, buy(){ if(hp < maxHp()) hp++; else bag++; } } ];
+  for(const it of items){ const poor = !it.off && money < it.price, b = document.createElement("button");
+    b.disabled = it.off || poor;
+    b.innerHTML = `<b>${it.name}</b><span>${it.info}${poor ? "（コインが たりない）" : ""}</span>`;
+    b.onclick = () => { if(it.off || money < it.price) return; money -= it.price; it.buy(); sndFruit(); drawShop(); };
     box.appendChild(b); }
 }
 function checkFruit(){
@@ -1054,7 +1116,6 @@ function buildFx(now){
       for(const p of t) a.push(p[0],p[1],p[2], 0,1,0, 0,0, c[0],c[1],c[2],c[3], 2);
   }
   fruits.forEach(f => { if(!f.got) ring(f.x, f.z, 0.2, [1, 0.35, 0.5, 0.5]); });
-  shops.forEach(sh => ring(sh.x, sh.z, 0.3 + 0.03 * pulse, [1, 0.85, 0.3, 0.3]));
   saves.forEach(([x, y], k) => { const done = k <= saveIdx; beam(x + 0.5, y + 0.5, [0.2, 0.95, 0.6, done ? 0.12 : 0.42], 2.4, 0.18); ring(x + 0.5, y + 0.5, 0.3, [0.2, 0.9, 0.55, done ? 0.2 : 0.55]); });
   if(tracer && tracer.t > 0 && camBlend < 0.5){
     const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), rx = -fz, rz = fx, w = 0.014, col = [1, 0.9, 0.45, Math.min(1, tracer.t / 0.1)];
@@ -1107,7 +1168,8 @@ function render(now){
   const e1 = [P.x, EYE, P.z], t1 = [P.x + fx * cp, EYE + sp, P.z + fz * cp];
   const e2 = [P.x - fx * 5.5, 11, P.z - fz * 5.5], t2 = [P.x + fx * 1.2, 0, P.z + fz * 1.2];
   const eye = e1.map((v, k) => v + (e2[k] - v) * b), tgt = t1.map((v, k) => v + (t2[k] - v) * b);
-  const pv = mul(persp((72 - 22 * b) * Math.PI / 180, canvas.width / canvas.height, 0.04, 400), lookAt(eye, tgt, [0, 1, 0]));
+  zoomT += ((scopeOn ? 1 : 0) - zoomT) * 0.3;
+  const pv = mul(persp((72 - 46 * zoomT - 22 * b * (1 - zoomT)) * Math.PI / 180, canvas.width / canvas.height, 0.04, 400), lookAt(eye, tgt, [0, 1, 0])); lastPV = pv;
   gl.useProgram(prog);
   gl.uniformMatrix4fv(U.uPV, false, new Float32Array(pv)); gl.uniform3fv(U.uEye, eye);
   gl.uniform3fv(U.uFog, FOG); gl.uniform1f(U.uFogD, TH.d1 - (TH.d1 - 0.008) * b); gl.uniform1f(U.uUnlit, 0); gl.uniform3fv(U.uTint, TH.tint);
@@ -1179,13 +1241,15 @@ function setMode(m){
   $("hud").style.display = (m === "play" || m === "menu" || m === "win" || m === "lose" || m === "shop") ? "block" : "none";
   show("sTitle", m === "title"); show("sMenu", m === "menu"); show("sWin", m === "win"); show("sLose", m === "lose"); show("sShop", m === "shop"); show("editor", m === "edit");
   setDrone(m === "play" && !!MAZES[CUR].horror && !bgmWanted()); setBgm(m === "play");
-  if(m !== "play") gunSound(false);
+  if(m !== "play"){ gunSound(false); if(typeof setScope === "function") setScope(false); }
   document.body.classList.toggle("armed", m === "play" && !!MAZES[CUR].gun);
   if(m === "title") updateTitle();
   if(m !== "play") { for(const k in keys) keys[k] = false; toggleBig(false); }
 }
 function updateTitle(){
   const sv = readSave(); $("bCont").hidden = !sv;
+  if(hasDiff()) for(const b of document.querySelectorAll("#diffBox button")){ const d = +b.dataset.d, o = saves.length ? readSave(d) : null; b.innerHTML = DIFF_NAME[d] + (o ? `<small>セーブ ${o.idx + 1}／${saves.length}</small>` : ""); }
+  $("diffSave").hidden = !(hasDiff() && saves.length);
   if(sv) $("bCont").textContent = `つづきから（セーブ ${sv.idx + 1}／${saves.length}${sv.d != null && hasDiff() ? "・" + DIFF_NAME[sv.d] : ""}）`;
   $("bStart").textContent = sv ? "さいしょから" : "スタート"; $("bStart").classList.toggle("primary", !sv);
 }
@@ -1198,8 +1262,9 @@ function startGame(cont){
     saveIdx = sv.idx; const c = saves[sv.idx]; P.x = c[0] + 0.5; P.z = c[1] + 0.5;
     const ri = route.findIndex(r => r[0] === c[0] && r[1] === c[1]), nx = route[Math.min(route.length - 1, ri + 1)]; P.yaw = Math.atan2(nx[0] - c[0], nx[1] - c[1]);
     for(let i = 0; i < visited.length; i++) visited[i] = sv.v.charCodeAt(i) === 49 ? 1 : 0;
-    visitedCount = visited.reduce((p, q) => p + q, 0); playTime = sv.t || 0; hintsUsed = sv.h || 0; kills = sv.k || 0; money = sv.m || 0; bag = sv.b || 0; if(sv.u) upg = { pow: sv.u[0] || 0, gauge: sv.u[1] || 0 };
+    visitedCount = visited.reduce((p, q) => p + q, 0); playTime = sv.t || 0; hintsUsed = sv.h || 0; kills = sv.k || 0; money = sv.m || 0; bag = sv.b || 0; if(sv.u) upg = { pow: sv.u[0] || 0, gauge: sv.u[1] || 0, scope: sv.u[2] || 0 };
   } else clearSave();
+  applyGun();
   resetEnemies(); overhead = false; camBlend = 0; $("bView").textContent = "上から見る"; $("bView").classList.remove("on");
   setMode("play");
   if(!solve(START)) toast("今の壁だとゴールまで行けません。「壁をなおす」で直してね", 6000);
@@ -1237,7 +1302,7 @@ function selectMaze(k){
 }
 for(const b of document.querySelectorAll("#diffBox button")) b.onclick = () => setDiff(+b.dataset.d);
 for(const b of document.querySelectorAll(".pick button")) b.onclick = () => selectMaze(+b.dataset.m);
-$("bShopClose").onclick = () => setMode("play"); $("bRetry").onclick = retry; $("bCont").onclick = () => startGame(true);
+$("bShopClose").onclick = () => setMode("play"); $("bScope").addEventListener("pointerdown", e => { e.preventDefault(); setScope(!scopeOn); }); $("bRetry").onclick = retry; $("bCont").onclick = () => startGame(true);
 { const b = $("bFire"); b.addEventListener("pointerdown", e => { e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} keys.fire = true; }); for(const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => { keys.fire = false; }); b.addEventListener("contextmenu", e => e.preventDefault()); }
 $("bSnd").onclick = () => { muted = !muted; audioInit(); if(master) master.gain.value = muted ? 0 : 0.9; $("bSnd").textContent = muted ? "音なし" : "音あり"; setBgm(mode === "play"); setDrone(mode === "play" && !!MAZES[CUR].horror && !bgmWanted()); };
 $("bBgm").textContent = bgmOn ? "BGMあり" : "BGMなし";
@@ -1257,6 +1322,8 @@ window.addEventListener("keydown", e => {
   const k = KEYMAP[e.code];
   if(k){ keys[k] = true; e.preventDefault(); return; }
   if(e.repeat) return;
+  if(e.code === "KeyX"){ setScope(!scopeOn); return; }
+  if(e.code === "Enter"){ const sh = nearShop(); if(sh){ e.preventDefault(); tapShop(sh); } return; }
   if(e.code === "Space"){ e.preventDefault(); fire(); return; }
   if(e.code === "KeyV") toggleView(); else if(e.code === "KeyM") toggleBig(); else if(e.code === "KeyH") hint(); else if(e.code === "Escape"){ if(bigOpen) toggleBig(false); else setMode("menu"); }
 });
@@ -1274,12 +1341,16 @@ let look = null;
 canvas.addEventListener("pointerdown", e => { if(mode !== "play") return; look = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", e => {
   if(!look || look.id !== e.pointerId) return;
-  const k = 0.005;
+  const k = scopeOn ? 0.002 : 0.005;
   P.yaw -= (e.clientX - look.x) * k;                   // drag right -> look right
   P.pitch = Math.max(-0.7, Math.min(0.7, P.pitch - (e.clientY - look.y) * k));
   look.x = e.clientX; look.y = e.clientY;
 });
 for(const ev of ["pointerup", "pointercancel"]) canvas.addEventListener(ev, () => { look = null; });
+{ let tp = null;                                         // a short tap (not a drag) on the merchant opens his shop
+  canvas.addEventListener("pointerdown", e => { tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; });
+  canvas.addEventListener("pointerup", e => { const o = tp; tp = null; if(!o || o.id !== e.pointerId || mode !== "play" || performance.now() - o.t > 700 || Math.hypot(e.clientX - o.x, e.clientY - o.y) > 16) return;
+    const sh = nearShop(), b = sh && shopBox(sh); if(b && Math.abs(e.clientX - b.x) < b.h * 0.5 + 26 && e.clientY > b.top - 40 && e.clientY < b.top + b.h + 26) tapShop(sh); }); }
 
 /* ---------- wall editor ---------- */
 const ed = $("ed"), eg = ed.getContext("2d");
@@ -1356,7 +1427,7 @@ function edUp(e){
 ed.addEventListener("pointerup", edUp); ed.addEventListener("pointercancel", edUp);
 ed.addEventListener("pointerleave", () => { if(edHover){ edHover = null; edDraw(); } });
 function closeEditor(save){
-  if(save){ H = EH; V = EV; store(false, JSON.stringify(wallsToData())); planMaze(); clearSave(); buildWalls(); }
+  if(save){ H = EH; V = EV; store(false, JSON.stringify(wallsToData())); planMaze(); clearSave(true); buildWalls(); }
   if(editReturn === "play" && !save) setMode("play"); else if(editReturn === "play"){ startGame(); toast("壁をほぞんしました。さいしょから はじめます", 3500); } else setMode("title");
 }
 $("edSave").onclick = () => closeEditor(true); $("edCancel").onclick = () => closeEditor(false);
@@ -1390,13 +1461,14 @@ function frame(now){
   { const am = $("ammo"), gunOn = !!MAZES[CUR].gun; am.hidden = !gunOn; if(gunOn){ am.querySelector("i").style.width = (100 * ammo / AMMO_MAX) + "%"; am.classList.toggle("lock", ammoLock); }
     const q = quake > 0 && mode === "play" ? Math.min(1, quake / 0.5) : 0; canvas.style.transform = q ? `translate(${((Math.random() * 2 - 1) * 16 * q).toFixed(1)}px, ${((Math.random() * 2 - 1) * 13 * q).toFixed(1)}px) rotate(${((Math.random() * 2 - 1) * 1.2 * q).toFixed(2)}deg)` : ""; }
   { const hpEl = $("hp"), on = !!MAZES[CUR].gun || !!MAZES[CUR].hp, top = maxHp(); hpEl.hidden = !on; if(on){ const left = Math.min(top, Math.max(0, hp)), t = "♥".repeat(left) + "♡".repeat(top - left) + (bag ? " 実" + bag : ""); if(hpEl.textContent !== t) hpEl.textContent = t; } }
-  { const c = $("coin"), on = !!MAZES[CUR].shop; c.hidden = !on; if(on){ const t = "コイン " + money; if(c.textContent !== t) c.textContent = t; } }
+  { const c = $("coin"), on = !!MAZES[CUR].shop; c.hidden = !on; if(on){ const t = "コイン " + money + (MAZES[CUR].gun ? "・じゅうLv" + gunLv() : ""); if(c.textContent !== t) c.textContent = t; } }
+  { const sh = mode === "play" && shops.length ? nearShop() : null, b = sh && shopBox(sh), tip = $("shopTip"); tip.hidden = !b || (sh.pop && sh.up < 1); if(b){ tip.textContent = sh.up >= 1 ? "タップで お店" : "ここを タップ"; if(sh.up < 1) b.top += b.h * 0.42; tip.style.left = b.x + "px"; tip.style.top = (b.top - 4) + "px"; } }
   if(mode === "play" || mode === "menu" || mode === "win" || mode === "lose" || mode === "shop"){ $("time").textContent = fmt(playTime); drawMap(mini, false); if(bigOpen) drawMap(big, true); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 countHit("open");
-window.__game = { P, keys, solve, cellOf, selectMaze, fire, saves: () => saves, fruits: () => fruits, hp: () => hp, ammo: () => [ammo, ammoLock, quake], money: () => money, addMoney: n => { money += n; }, shops: () => shops, enemies: () => enemies, state: () => ({ mode, overhead, playTime, visitedCount, caughtCount, CUR }) };
+window.__game = { P, keys, solve, cellOf, selectMaze, fire, saves: () => saves, fruits: () => fruits, hp: () => hp, ammo: () => [ammo, ammoLock, quake], money: () => money, addMoney: n => { money += n; }, shops: () => shops, nearShop, shopBox, openShop, gunLv, setGun: n => { upg.pow = n - 1; applyGun(); }, tapShop, giveScope: () => { upg.scope = 1; applyGun(); }, setScope, fruits2: () => fruitCells, enemies: () => enemies, state: () => ({ mode, overhead, playTime, visitedCount, caughtCount, CUR }) };
 </script>
 </body>
 </html>
