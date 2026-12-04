@@ -783,7 +783,7 @@ function resetEnemies(){
   enemies = enemyHomes().map(({ c, post, k: rk, fixed }, k) => ({ rk, fixed, kind: "plant", lane: LANE, vx: 0, vz: 0, barkT: 0, tier: TIER_SEQ[k % TIER_SEQ.length], sp: SPEEDS[TIER_SEQ[k % TIER_SEQ.length]], hx: c[0], hy: c[1], x: c[0] + 0.5, z: c[1] + 0.5, state: "idle", leg: 0,
     home: distField(c[0], c[1]), post: distField(post[0], post[1]), stepT: 0, hp: 4, stun: 0, flash: 0, dead: false, die: 0 }));
   shops = shopCells.map(c => ({ x: c[0] + 0.5, z: c[1] + 0.5, up: 0, away: true }));
-  if(MAZES[CUR].knife) enemies.forEach((e, k) => { if(k % 2 === 1) e.skin = "knife"; });      // every other plant ghost is the knife creature: same strength, another face
+      // every other plant ghost is the knife creature: same strength, another face
   fruits = fruitCells.map(c => ({ x: c[0] + 0.5, z: c[1] + 0.5, got: false })); hp = maxHp(); invuln = 0; quake = 0; ammo = AMMO_MAX; ammoLock = false;
   if(MAZES[CUR].dogs && saves.length){                     // past the first save point, every third enemy is a dog: fast and tough
     const from = Math.round((route.length - 1) / (N_SAVE + 1)) + 8; let n = 0;
@@ -816,6 +816,15 @@ function resetEnemies(){
     if(b){ b.kind = "eb"; b.sp = 1.15; b.hp = 45; b.tier = 1; b.skin = null;
       for(let i = 0; i < 10; i++) enemies.push(Object.assign({}, b, { kind: "mini", boss: b, hp: 1, sp: 2.0, ang: i * Math.PI * 2 / 10, rad: 0.3 + (i % 3) * 0.09, y: 0.26 + (i % 4) * 0.13, spin: (i % 2 ? 1 : -1) * (0.9 + (i % 3) * 0.3), lane: (i % 3 - 1) * LANE, grp: true })); }
   }
+  if(MAZES[CUR].knife && saves.length >= 6){               // past the sixth save point: eight of the gun-in-the-head creatures in one nest, all coming at once
+    const f6 = afterSave(6), pool = enemies.filter(e => !e.fixed && !e.grp && e.kind !== "eb" && e.kind !== "mini" && e.rk > f6).sort((a, b) => a.rk - b.rk);
+    const boss = enemies.find(e => e.kind === "eb"), far = l => l.slice().sort((a, b) => Math.abs(b.rk - (boss ? boss.rk : 0)) - Math.abs(a.rk - (boss ? boss.rk : 0)))[0];
+    const plants = pool.filter(e => e.kind === "plant"), h = plants.length ? far(plants) : pool.length ? far(pool) : null;      // a nest well away from the eye boss
+    if(h){ const PACK = 8;
+      for(let i = 0; i < PACK; i++){ const t = TIER_SEQ[(i * 3 + 1) % TIER_SEQ.length], a = i * Math.PI * 2 / PACK, r = i ? 0.24 : 0;
+        const o = i ? Object.assign({}, h) : h; Object.assign(o, { kind: "plant", skin: "knife", pack: true, tier: t, sp: SPEEDS[t], hp: 4, lane: (i % 3 - 1) * LANE, x: h.hx + 0.5 + Math.cos(a) * r, z: h.hy + 0.5 + Math.sin(a) * r, leg: i % 2, ph: 0 });
+        if(i){ o.grp = true; enemies.push(o); } } }
+  }
   if(MAZES[CUR].hunters && route.length > 20){            // hunters walk a stretch of the way to the goal, back and forth, and come for you on sight
     const L = route.length - 1;
     MAZES[CUR].hunters.forEach(([hf, pf, sp], k) => { const c = route[Math.round(L * hf)], p = route[Math.round(L * pf)];
@@ -840,7 +849,7 @@ function resetEnemies(){
   }
   if(MAZES[CUR].gun && DIFF < 2){                          // easier levels: fewer ghosts (spread evenly along the way) and slower ones; the boss, its ring and the fixed ones stay
     const f = [0.5, 0.7][DIFF], sm = [0.75, 0.88][DIFF], drop = new Set(); let i = 0;
-    for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.kind === "eb" || e.kind === "mini") continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
+    for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.pack || e.kind === "eb" || e.kind === "mini") continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
     enemies = enemies.filter(e => !drop.has(e)); enemies.forEach(e => { e.sp *= sm; });
   }
   enemies.forEach(e => { e.hp0 = e.hp; });
