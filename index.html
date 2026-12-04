@@ -696,8 +696,8 @@ let hp = 3, invuln = 0, fruits = [], fruitCells = [], quake = 0, ammo = 80, ammo
 let bag = 0; const BAG_MAX = 3;                        // spare fruit carried, eaten by itself when you get hurt
 let money = 0, upg = { pow: 0, gauge: 0 }, shops = [], shopCells = [];
 let DIFF = 1; try{ const v = localStorage.getItem("tegaki-meiro3d.diff"); if(v === "0" || v === "1" || v === "2") DIFF = +v; }catch(e){}   // 0 easy, 1 normal, 2 hard
-const DIFF_NAME = ["やさしい", "ふつう", "むずかしい"], COIN_X = [2, 1.5, 1];
-const DIFF_INFO = { gun: ["ハート5つ。おばけは すくなくて おそい。コインは 2ばい もらえる", "ハート4つ。おばけは すこし すくなくて、すこし おそい。コインは 1.5ばい", "ハート3つ。おばけは たくさんいて はやい"],
+const DIFF_NAME = ["やさしい", "ふつう", "むずかしい"], COIN_X = [1, 1.5, 2];
+const DIFF_INFO = { gun: ["ハート5つ。おばけは すくなくて、おそくて、よわい。コインは ふつうの りょう", "ハート4つ。おばけは すこし すくなくて、すこし おそくて、すこし よわい。コインは 1.5ばい", "ハート3つ。おばけは たくさんいて はやい。そのかわり コインは 2ばい もらえる"],
   run: ["ハート3つ。カマのおばけは 3びき", "ハート2つ。カマのおばけは 4ひき", "ハート1つ。カマのおばけは 5ひき。つかまったら 1かいで おわり"] };
 function hasDiff(){ return !!(MAZES[CUR].gun || MAZES[CUR].hunters); }
 function maxHp(){ const m = MAZES[CUR]; return m.hunters ? [3, 2, 1][DIFF] : m.gun ? [5, 4, 3][DIFF] : MAX_HP; }
@@ -762,7 +762,7 @@ function fire(){
   const gun = $("gun"); gun.classList.remove("kick"); void gun.getBoundingClientRect(); gun.classList.add("kick");
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); let reach = 9, hit = null;
   for(let t = 0.05; t < 9; t += 0.05) if(blocked(P.x + fx * t, P.z + fz * t, 0.03)){ reach = t; break; }
-  for(const e of enemies){ if(e.dead || (e.kind === "eye" && eyeAlpha(e) < 0.3)) continue; const wide = e.kind === "big" ? 0.4 : e.kind === "mini" ? 0.17 : 0.3;
+  for(const e of enemies){ if(e.dead || (e.kind === "eye" && eyeAlpha(e) < 0.3)) continue; const wide = e.kind === "big" ? 0.4 : e.kind === "mini" ? (e.solo ? 0.26 : 0.17) : 0.3;
     for(const p of parts(e)){ const dx = p[0] - P.x, dz = p[1] - P.z, t = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); if(t > 0 && t < reach && lat < wide){ reach = t; hit = e; } } }
   tracer = { x: P.x + fx * reach, z: P.z + fz * reach, t: 0.14 };
   if(hit){
@@ -847,10 +847,17 @@ function resetEnemies(){
       enemies.push({ rk: 0, kind: "scythe", lane: k % 2 ? LANE : -LANE, vx: 0, vz: 0, barkT: 0, tier: 1, sp: SP[k % SP.length], hx: x, hy: y, x: x + 0.5, z: y + 0.5, state: "idle", leg: 0,
         home: hf, post: distField(pc % NC, (pc / NC) | 0), stepT: 0, hp: 999, stun: 0, flash: 0, dead: false, die: 0 }); });
   }
+  if(MAZES[CUR].eyeboss){                                  // little eyes on their own: most of the first stretch, then now and then up to the fourth save point; only where a nest holds a single plant ghost
+    const nest = {}; enemies.forEach(e => { const c = e.hy * NC + e.hx; nest[c] = (nest[c] || 0) + 1; });
+    const f1 = saves.length ? afterSave(1) : 1e9, f4 = saves.length ? afterSave(4) : 1e9; let a = 0, b = 0;
+    for(const e of enemies.slice().sort((p, q) => p.rk - q.rk)){ if(e.fixed || e.grp || e.pack || e.skin || e.kind !== "plant" || nest[e.hy * NC + e.hx] !== 1 || e.rk > f4) continue;
+      if(e.rk <= f1 ? a++ % 3 !== 2 : b++ % 3 === 0) Object.assign(e, { kind: "mini", solo: true, boss: null, hp: 2, sp: 1.0, tier: 0, sz: 0.36, y: 0.46, ang: e.rk, rad: 0.3, spin: 0 }); }
+  }
   if(MAZES[CUR].gun && DIFF < 2){                          // easier levels: fewer ghosts (spread evenly along the way) and slower ones; the boss, its ring and the fixed ones stay
     const f = [0.5, 0.7][DIFF], sm = [0.75, 0.88][DIFF], drop = new Set(); let i = 0;
-    for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.pack || e.kind === "eb" || e.kind === "mini") continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
-    enemies = enemies.filter(e => !drop.has(e)); enemies.forEach(e => { e.sp *= sm; });
+    for(const e of enemies.slice().sort((a, b) => a.rk - b.rk)){ if(e.fixed || e.pack || e.kind === "eb" || (e.kind === "mini" && !e.solo)) continue; if(Math.floor((i + 1) * f) === Math.floor(i * f)) drop.add(e); i++; }
+    const ring = [6, 8][DIFF], hm = [0.6, 0.8][DIFF]; let r = 0;                 // the boss keeps a smaller ring, and everything takes fewer hits
+    enemies = enemies.filter(e => !drop.has(e) && !(e.kind === "mini" && !e.solo && r++ >= ring)); enemies.forEach(e => { e.sp *= sm; e.hp = Math.max(1, Math.round(e.hp * hm)); });
   }
   enemies.forEach(e => { e.hp0 = e.hp; });
 }
@@ -870,7 +877,7 @@ function updateEnemies(dt){
       if(touching(e) && hurt(e)) return; continue; }
     if(e.kind === "eye"){ const was = eyeAlpha(e) < 0.3; e.ph += dt; if(was && eyeAlpha(e) >= 0.3 && e.state === "chase") sndEye(Math.max(0.25, 1 - Math.hypot(P.x - e.x, P.z - e.z) / 9)); }
     const ex = Math.min(NC - 1, Math.max(0, Math.floor(e.x))), ey = Math.min(NR - 1, Math.max(0, Math.floor(e.z))), ec = ey * NC + ex, dp = pField[ec];
-    if(e.state !== "chase" && dp >= 0 && dp <= (e.kind === "scythe" ? 10 : SEE)){ e.state = "chase"; if(e.kind === "scythe"){ e.barkT = 3.2; sndScy(1); toast("みつかった！ にげろ！", 2200); } else if(e.kind === "mini"){ } else if(e.kind === "eb"){ sndEye(1); toast("目玉の ボスだ！ 子分が まもっているぞ！", 2800); } else if(e.kind === "dog"){ e.barkT = 1.6; sndDog(1); toast("犬だ！ はやいぞ！ うて！", 2200); } else if(e.kind === "eye"){ sndEye(1); toast("目玉のおばけだ！ きえたり あらわれたり するぞ", 2600); } else if(e.kind === "big"){ sndZombie(1); toast("でかいのが きた！ とんでくるぞ！", 2600); } else if(e.kind === "snake"){ sndDark(1); toast("のびる おばけだ！ すごく はやい！", 2600); } else { sndVoice(0.82 + e.tier * 0.13); toast("みつかった！ うて！ にげろ！", 2200); } }
+    if(e.state !== "chase" && dp >= 0 && dp <= (e.kind === "scythe" ? 10 : SEE)){ e.state = "chase"; if(e.kind === "scythe"){ e.barkT = 3.2; sndScy(1); toast("みつかった！ にげろ！", 2200); } else if(e.kind === "mini"){ if(e.solo){ sndVoice(1.5); toast("小さい 目玉だ！ よわいぞ、うて！", 2200); } } else if(e.kind === "eb"){ sndEye(1); toast("目玉の ボスだ！ 子分が まもっているぞ！", 2800); } else if(e.kind === "dog"){ e.barkT = 1.6; sndDog(1); toast("犬だ！ はやいぞ！ うて！", 2200); } else if(e.kind === "eye"){ sndEye(1); toast("目玉のおばけだ！ きえたり あらわれたり するぞ", 2600); } else if(e.kind === "big"){ sndZombie(1); toast("でかいのが きた！ とんでくるぞ！", 2600); } else if(e.kind === "snake"){ sndDark(1); toast("のびる おばけだ！ すごく はやい！", 2600); } else { sndVoice(0.82 + e.tier * 0.13); toast("みつかった！ うて！ にげろ！", 2200); } }
     else if(e.state === "chase" && (dp < 0 || dp > (e.kind === "scythe" ? 22 : LOSE))) e.state = "return";
     if(e.stun > 0){ e.stun -= dt; continue; }
     if(e.kind === "scythe" && MAZES[CUR].freeze){ e.frozen = watched(e); if(e.frozen){ if(touching(e) && hurt(e)) return; continue; } }
@@ -1062,7 +1069,7 @@ function buildFx(now){
     const sc = e.dead ? Math.max(0, 1 - e.die / 0.5) : 1; if(sc <= 0) continue;
     if(e.kind === "eb"){ const h = 0.95 * sc, w = h * XM.boss.tw / XM.boss.th;
       bb(xs, e.x, e.z, 0.03 + Math.sin(now * 0.003 + e.hx) * 0.025, w, h, xUv("boss", Math.floor(now / XM.boss.ms + e.hx)), e.flash > 0 ? [2.4, 0.8, 0.8, 1] : [1.25, 1.2, 1.2, 1], Math.sin(now * 0.002) * 0.03); continue; }
-    if(e.kind === "mini"){ const w = 0.24 * sc;
+    if(e.kind === "mini"){ const w = (e.sz || 0.24) * sc;
       bb(xs, e.x, e.z, e.y - w / 2 + Math.sin(now * 0.006 + e.ang) * 0.02, w, w, xUv("mini", Math.floor(now / XM.mini.ms + e.rad * 40)), e.flash > 0 ? [2.4, 0.8, 0.8, 1] : [1.3, 1.25, 1.25, 1], 0); continue; }
     if(e.kind === "plant" && e.skin === "knife"){ const chase = e.state === "chase", h = 0.72 * SIZES[e.tier] * sc, w = h * XM.knife.tw / XM.knife.th;
       bb(xs, e.x, e.z, Math.abs(Math.sin(now * (chase ? 0.009 * e.sp : 0.003) + e.hx)) * (chase ? 0.05 : 0.02), w, h, xUv("knife", Math.floor(now / (chase ? 100 : XM.knife.ms) + e.hx)), e.flash > 0 ? [2.4, 0.7, 0.7, 1] : TINTS[e.tier], 0); continue; }
