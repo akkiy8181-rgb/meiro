@@ -921,6 +921,20 @@ function resetEnemies(){
       enemies.push(b); const n = [6, 8, 10][DIFF];
       for(let i = 0; i < n; i++) enemies.push(Object.assign({}, b, { chief: false, solo: false, boss: b, hp: DIFF ? 2 : 1, sp: 2.0 * sm, sz: 0.26, ang: i * Math.PI * 2 / n, rad: 0.55 + (i % 3) * 0.08, y: 0.25 + (i % 4) * 0.16, spin: (i % 2 ? 1 : -1) * (1 + (i % 3) * 0.3), lane: (i % 3 - 1) * LANE })); }
   }
+  if(MAZES[CUR].gun && route.length > 40){                 // the wrong ways are not empty either
+    const d = new Int16Array(NC * NR).fill(-1), near = new Int32Array(NC * NR).fill(-1), q = [];
+    route.forEach(([x, y], k) => { const c = y * NC + x; d[c] = 0; near[c] = k; q.push(c); });
+    for(let h = 0; h < q.length; h++){ const c = q[h], x = c % NC, y = (c / NC) | 0;
+      for(const [dx, dy] of DIRS){ if(!canMove(x, y, dx, dy)) continue; const n = (y + dy) * NC + x + dx; if(d[n] < 0){ d[n] = d[c] + 1; near[n] = near[c]; q.push(n); } } }
+    const tpl = enemies.find(e => !e.fixed), gap = [7, 6, 5][DIFF], hm = [0.6, 0.8, 1][DIFF], sm = [0.62, 0.88, 1][DIFF], seg = (route.length - 1) / (N_SAVE + 1);
+    const picked = enemies.filter(e => !e.horde).map(e => [e.hx, e.hy]).concat(shopCells, fruitCells, [START]); let n = 0;
+    if(tpl) for(const c of q){ if(d[c] < 3) continue; const x = c % NC, y = (c / NC) | 0; if(picked.some(p => Math.abs(p[0] - x) + Math.abs(p[1] - y) < gap)) continue;
+      picked.push([x, y]); const f = distField(x, y), k = near[c], early = k < seg, dog = !early && n % 3 === 2, t = TIER_SEQ[n % TIER_SEQ.length]; n++;
+      enemies.push(Object.assign({}, tpl, { rk: k, fixed: false, hx: x, hy: y, x: x + 0.5, z: y + 0.5, home: f, post: f, vx: 0, vz: 0, grp: true, lost: true, skin: null, pack: false, boss: null, solo: false, swarm: false, chief: false, state: "idle", leg: 0, ph: 0, dead: false, die: 0, flash: 0, stun: 0, lane: 0 },
+        early ? { kind: "mini", solo: true, swarm: true, hp: DIFF ? 2 : 1, sp: 1.0 * sm, tier: 0, sz: 0.36, y: 0.46, ang: k, rad: 0.3, spin: 0 }
+        : dog ? { kind: "dog", sp: DOG_SPEED * sm, hp: Math.max(1, Math.round(DOG_HP * hm)), tier: 3 }
+        : { kind: "plant", tier: t, sp: SPEEDS[t] * sm, hp: Math.max(1, Math.round(4 * hm)) })); }
+  }
   enemies.forEach(e => { e.hp0 = e.hp; });
 }
 function updateEnemies(dt){
